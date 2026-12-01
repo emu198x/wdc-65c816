@@ -10,9 +10,8 @@
 //! `EMU198X_65816_SST_DIR` at a directory of its `v1/*.json` files, all of
 //! them or any subset; the test runs whatever it finds.
 //! `EMU198X_65816_SST_FILES` narrows a run to named stems, such as
-//! `a9.n,a9.e`. Fetch the files from
-//! <https://github.com/SingleStepTests/65816>. Run in release mode; it is
-//! about ten million cases.
+//! `a9.n,a9.e`. Use the pinned revision and command in the crate README.
+//! Run in release mode for the full 5,080,400 cases.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};

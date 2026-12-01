@@ -33,11 +33,22 @@ timers belong to the machine around it.
 
 ## Testing
 
-Every cycle of every case in the
-[SingleStepTests 65816](https://github.com/SingleStepTests/65816) corpus: the
-address, read or write, the data written, VDA, VPA, VPB, E, M, X and MLB, and
-the registers and memory afterwards. The corpus is 2.8 GB, so it is fetched
-rather than committed; see `tests/single_step_tests.rs`.
+The harness checks bus addresses, read/write direction, write data, VDA, VPA,
+VPB, E, M, X and MLB, and the final registers and memory. CI runs the six
+corrected `MVP`, `MVN`, `SBC (dp,X)` and `JSR (abs,X)` fixture files in strict
+mode. Use the pinned
+[SingleStepTests 65816 revision](https://github.com/SingleStepTests/65816/tree/307c63f5673c8c6b861c52f71ddb89212a227480)
+for the full suite. From the workspace root, run:
+
+```sh
+git clone https://github.com/SingleStepTests/65816.git /tmp/65816-sst
+git -C /tmp/65816-sst checkout --detach 307c63f5673c8c6b861c52f71ddb89212a227480
+EMU198X_STRICT_FIXTURES=1 EMU198X_65816_SST_DIR=/tmp/65816-sst/v1 \
+    cargo test --release --test single_step_tests -- --nocapture
+```
+
+A full run exercises 5,080,400 cases across 512 files. The four block-move
+files contain 100 complete moves each.
 
 ## Provenance
 

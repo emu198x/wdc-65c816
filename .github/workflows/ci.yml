@@ -21,6 +21,43 @@ jobs:
     name: Rust
     uses: stevehill1981/198x-workflows/.github/workflows/rust-ci.yml@v1
     with:
-      # Ratchet up as tests grow; never down. Corpus tests are ignored here
-      # and run nightly, so this measures the unit and fixture-free tests.
+      # Ratchet up as tests grow. Coverage measures the fixture-free tests.
       coverage-floor: 23
+
+  corpus-regressions:
+    name: SingleStepTests regressions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SST_REVISION: 307c63f5673c8c6b861c52f71ddb89212a227480
+      EMU198X_STRICT_FIXTURES: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read pinned toolchain
+        id: toolchain
+        run: echo "channel=$(awk -F'"' '/^channel/{print $2}' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+
+      - name: Download the corrected block move and address fixtures
+        run: |
+          set -euo pipefail
+          corpus="$RUNNER_TEMP/65816"
+          mkdir "$corpus"
+          for stem in 44.e 44.n 54.e 54.n e1.e fc.e; do
+            curl --fail --silent --show-error --location --retry 3 --retry-max-time 120 \
+              --connect-timeout 10 --max-time 45 \
+              "https://raw.githubusercontent.com/SingleStepTests/65816/$SST_REVISION/v1/$stem.json" \
+              --output "$corpus/$stem.json"
+          done
+          echo "EMU198X_65816_SST_DIR=$corpus" >> "$GITHUB_ENV"
+
+      - name: Exercise all 20,400 cases in the selected files
+        run: |
+          set -euo pipefail
+          cargo test --release --test single_step_tests -- --nocapture | tee "$RUNNER_TEMP/65816.log"
+          grep -Fx 'total: 20400 passed, 0 failed' "$RUNNER_TEMP/65816.log"

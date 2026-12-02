@@ -4,7 +4,7 @@ description = "WDC 65C816 CPU with a cycle-accurate pin-level bus interface"
 edition.workspace = true
 # Independently versioned, like the other published CPU crates: the version
 # describes this crate's changes, not the Emu198x suite's releases.
-version = "0.1.0"
+version = "0.1.1"
 license.workspace = true
 repository.workspace = true
 readme = "README.md"

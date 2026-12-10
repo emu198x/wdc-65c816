@@ -10,7 +10,7 @@
 //! `EMU198X_65816_SST_DIR` at a directory of its `v1/*.json` files, all of
 //! them or any subset; the test runs whatever it finds.
 //! `EMU198X_65816_SST_FILES` narrows a run to named stems, such as
-//! `a9.n,a9.e`. Use the pinned revision and command in the crate README.
+//! `a9.n,a9.e`. Use the pinned revision and command in the repository README.
 //! Run in release mode for the full 5,080,400 cases.
 
 use std::collections::HashMap;
